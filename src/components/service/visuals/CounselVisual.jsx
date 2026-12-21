@@ -1,13 +1,13 @@
 import { useEffect, useState } from 'react'
-import { AnimatePresence, motion } from 'framer-motion'
+import { AnimatePresence, m } from 'framer-motion'
 import PanelShell from './PanelShell'
 import { rgba, tint } from '../../../lib/color'
 
 const clauses = [
-  { label: 'Liability cap', note: 'Check against possible loss' },
-  { label: 'Data handling', note: 'Inside or outside the cap?' },
-  { label: 'Termination', note: 'Exit terms need a second read' },
-  { label: 'Subcontracting', note: 'Who else touches your data' },
+  { label: 'Liability cap', note: 'Check against possible loss', impact: 'A low cap can leave you carrying most of a loss.', action: 'Negotiate the cap or carve out data breaches.' },
+  { label: 'Data handling', note: 'Inside or outside the cap?', impact: 'Unclear terms can expose personal data.', action: 'Ask for explicit data-protection terms.' },
+  { label: 'Termination', note: 'Exit terms need a second read', impact: 'Hard exits can lock you in.', action: 'Add notice periods and data return on exit.' },
+  { label: 'Subcontracting', note: 'Who else touches your data', impact: 'Third parties may handle your data.', action: 'Require consent and flow-down of obligations.' },
 ]
 
 const CounselVisual = ({ service }) => {
@@ -45,7 +45,7 @@ const CounselVisual = ({ service }) => {
         {clauses.map((clause, index) => {
           const on = active === index
           return (
-            <motion.li
+            <m.li
               key={clause.label}
               animate={{ borderColor: on ? rgba(color, 0.7) : 'rgba(255,255,255,0.08)', backgroundColor: on ? rgba(color, 0.1) : 'rgba(255,255,255,0.025)' }}
               transition={{ duration: 0.5 }}
@@ -55,7 +55,7 @@ const CounselVisual = ({ service }) => {
                 <span className="text-sm font-bold text-white">{clause.label}</span>
                 <AnimatePresence>
                   {on && (
-                    <motion.span
+                    <m.span
                       initial={{ opacity: 0, scale: 0.7, x: 8 }}
                       animate={{ opacity: 1, scale: 1, x: 0 }}
                       exit={{ opacity: 0, scale: 0.7 }}
@@ -66,13 +66,13 @@ const CounselVisual = ({ service }) => {
                         <path d="M5 3v18l2-1 2 1 2-1 2 1 2-1 2 1V3H5zm4 5h6v2H9V8z" />
                       </svg>
                       Review
-                    </motion.span>
+                    </m.span>
                   )}
                 </AnimatePresence>
               </div>
               <div className="mt-3 space-y-2">
                 <div className="relative h-2 overflow-hidden rounded-full bg-white/10">
-                  <motion.span
+                  <m.span
                     className="absolute inset-y-0 left-0 rounded-full"
                     style={{ backgroundColor: color }}
                     animate={{ width: on ? '78%' : '0%' }}
@@ -81,10 +81,16 @@ const CounselVisual = ({ service }) => {
                 </div>
                 <div className="h-2 w-2/3 rounded-full bg-white/10" />
               </div>
-              <motion.p animate={{ opacity: on ? 1 : 0.4 }} className="mt-3 text-xs font-semibold" style={{ color: on ? light : '#64748B' }}>
+              <m.p animate={{ opacity: on ? 1 : 0.4 }} className="mt-3 text-xs font-semibold" style={{ color: on ? light : '#64748B' }}>
                 {clause.note}
-              </motion.p>
-            </motion.li>
+              </m.p>
+              {on && (
+                <dl className="mt-2 space-y-1 text-[11px] leading-snug text-slate-300">
+                  <div><dt className="inline font-bold text-white">Why it matters: </dt><dd className="inline">{clause.impact}</dd></div>
+                  <div><dt className="inline font-bold text-white">Action: </dt><dd className="inline">{clause.action}</dd></div>
+                </dl>
+              )}
+            </m.li>
           )
         })}
       </ul>

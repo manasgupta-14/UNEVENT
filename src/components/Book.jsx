@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
-import { AnimatePresence, motion } from 'framer-motion'
+import { useSearchParams } from 'react-router'
+import { AnimatePresence, m } from 'framer-motion'
 import usePageMeta from '../hooks/usePageMeta'
 import NetworkCanvas from './ui/NetworkCanvas'
 import SpotlightCard from './ui/SpotlightCard'
@@ -9,6 +10,7 @@ import { inputClass } from '../lib/form'
 import { Arrow, Check, GlyphIcon } from './ui/icons'
 import { icons, services } from '../data/services'
 import { email } from '../data/contact'
+import { offers } from '../data/offers'
 import { hero, meetings, meta, popup, steps, summary, timeNote, times } from '../data/book'
 import { rgba, tint } from '../lib/color'
 import { ease, rise, stagger } from '../lib/motion'
@@ -49,27 +51,32 @@ const Eyebrow = ({ children }) => (
   </span>
 )
 
-const Hero = () => (
+const Hero = ({ startingPoint }) => (
   <section className="relative isolate overflow-hidden bg-[#0B1730]">
     <NetworkCanvas className="opacity-60" />
     <div className="pointer-events-none absolute inset-0 -z-10 bg-[linear-gradient(rgba(255,255,255,0.045)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,0.045)_1px,transparent_1px)] [background-size:56px_56px] [mask-image:radial-gradient(ellipse_at_center,black,transparent_78%)]" />
     <div className="pointer-events-none absolute -left-32 top-0 -z-10 h-[340px] w-[340px] animate-float rounded-full bg-[#1473E6]/20 blur-[110px]" />
     <div className="pointer-events-none absolute -right-24 bottom-0 -z-10 h-[280px] w-[280px] animate-float rounded-full bg-[#F5B82E]/10 blur-[110px]" style={{ animationDelay: '2s' }} />
-    <div className="relative mx-auto max-w-7xl px-4 pb-14 pt-28 sm:px-6 sm:pt-32 lg:px-8 lg:pb-16 lg:pt-36">
-      <motion.div variants={stagger(0.1, 0.1)} initial="hidden" animate="show" className="max-w-3xl">
-        <motion.div variants={rise}>
+    <div className="relative mx-auto max-w-7xl px-4 pb-14 pt-10 sm:px-6 sm:pt-12 lg:px-8 lg:pb-16 lg:pt-14">
+      <m.div variants={stagger(0.1, 0.1)} initial="hidden" animate="show" className="max-w-3xl">
+        <m.div variants={rise}>
           <Eyebrow>{hero.badge}</Eyebrow>
-        </motion.div>
-        <motion.h1 variants={rise} className="mt-7 font-display text-[2.3rem] font-extrabold leading-[1.08] tracking-tight text-white sm:text-5xl lg:text-6xl">
+        </m.div>
+        <m.h1 variants={rise} className="mt-7 font-display text-[2.3rem] font-extrabold leading-[1.08] tracking-tight text-white sm:text-5xl lg:text-6xl">
           {hero.lead}
           <span className="block animate-gradient bg-gradient-to-r from-[#F5B82E] via-[#FFE29A] to-[#F5B82E] bg-[length:220%_auto] bg-clip-text text-transparent">
             {hero.accent}
           </span>
-        </motion.h1>
-        <motion.p variants={rise} className="mt-6 max-w-xl text-lg leading-relaxed text-slate-300 sm:text-xl">
+        </m.h1>
+        <m.p variants={rise} className="mt-6 max-w-xl text-lg leading-relaxed text-slate-300 sm:text-xl">
           {hero.text}
-        </motion.p>
-      </motion.div>
+        </m.p>
+        {startingPoint && (
+          <m.p variants={rise} className="mt-5 inline-flex max-w-xl rounded-xl border border-[#F5B82E]/40 bg-[#F5B82E]/10 px-4 py-3 text-sm font-semibold text-[#FFE29A]">
+            Starting point: {startingPoint.name}. {startingPoint.output}
+          </m.p>
+        )}
+      </m.div>
     </div>
   </section>
 )
@@ -82,7 +89,7 @@ const Stepper = ({ step }) => (
       return (
         <li key={item.key} className="flex flex-1 items-center last:flex-none" aria-current={now ? 'step' : undefined}>
           <span className="flex items-center gap-2.5">
-            <motion.span
+            <m.span
               animate={{ scale: now ? 1.12 : 1 }}
               className={`flex h-9 w-9 items-center justify-center rounded-full border text-sm font-extrabold transition-colors duration-500 ${
                 done
@@ -93,14 +100,14 @@ const Stepper = ({ step }) => (
               }`}
             >
               {done ? <Check className="h-4 w-4" /> : index + 1}
-            </motion.span>
+            </m.span>
             <span className={`hidden text-sm font-bold transition-colors duration-300 sm:block ${now ? 'text-white' : done ? 'text-slate-300' : 'text-slate-500'}`}>
               {item.label}
             </span>
           </span>
           {index < steps.length - 1 && (
             <span className="relative mx-3 h-px flex-1 bg-white/10">
-              <motion.span
+              <m.span
                 className="absolute inset-y-0 left-0 bg-gradient-to-r from-[#F5B82E] to-[#1473E6]"
                 initial={false}
                 animate={{ width: done ? '100%' : '0%' }}
@@ -115,7 +122,7 @@ const Stepper = ({ step }) => (
 )
 
 const Choice = ({ selected, onClick, color = '#1473E6', children }) => (
-  <motion.button
+  <m.button
     type="button"
     onClick={onClick}
     aria-pressed={selected}
@@ -139,11 +146,11 @@ const Choice = ({ selected, onClick, color = '#1473E6', children }) => (
     >
       {selected && <Check className="h-3.5 w-3.5" color="#0B1730" />}
     </span>
-  </motion.button>
+  </m.button>
 )
 
 const Pill = ({ selected, onClick, children }) => (
-  <motion.button
+  <m.button
     type="button"
     onClick={onClick}
     aria-pressed={selected}
@@ -156,7 +163,7 @@ const Pill = ({ selected, onClick, children }) => (
     }`}
   >
     {children}
-  </motion.button>
+  </m.button>
 )
 
 const SummaryCard = ({ booking, days }) => {
@@ -197,7 +204,7 @@ const SummaryCard = ({ booking, days }) => {
   )
 }
 
-const ConfirmPopup = ({ booking, reference, days, onClose }) => {
+const ConfirmPopup = ({ booking, reference, days, onClose, startingPoint }) => {
   const closeRef = useRef(null)
   const service = services.find((item) => item.slug === booking.service)
   const meeting = meetings.find((item) => item.key === booking.meeting)
@@ -205,13 +212,14 @@ const ConfirmPopup = ({ booking, reference, days, onClose }) => {
   const time = times.find((item) => item.value === booking.time)
 
   const rows = [
-    ['Service', `UNEVENT ${service.name} (${service.area})`],
+    ['Practice', `UNEVENT ${service.name} (${service.area})`],
     ['Meeting', `${meeting.label} (${meeting.length})`],
     ['Date', date.long],
     ['Time', time.label],
     ['Name', booking.name.trim()],
     ['Email', booking.email.trim()],
     ['Company', booking.company.trim()],
+    ...(startingPoint ? [['Starting point', startingPoint.name]] : []),
   ]
 
   useEffect(() => {
@@ -232,14 +240,14 @@ const ConfirmPopup = ({ booking, reference, days, onClose }) => {
   const mailHref = `mailto:${email}?subject=${encodeURIComponent(`Consultation booking ${reference}`)}&body=${encodeURIComponent(mailBody)}`
 
   return createPortal(
-    <motion.div
+    <m.div
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       exit={{ opacity: 0 }}
-      className="fixed inset-0 z-[100] flex items-center justify-center overflow-y-auto bg-[#050B18]/80 p-4 backdrop-blur-sm"
+      className="fixed inset-0 z-[100] flex items-start justify-center overflow-y-auto overscroll-contain bg-[#050B18]/80 p-3 backdrop-blur-sm sm:p-4"
       onClick={onClose}
     >
-      <motion.div
+      <m.div
         role="dialog"
         aria-modal="true"
         aria-labelledby="booking-title"
@@ -248,7 +256,7 @@ const ConfirmPopup = ({ booking, reference, days, onClose }) => {
         exit={{ opacity: 0, y: 24, scale: 0.96 }}
         transition={{ duration: 0.5, ease }}
         onClick={(event) => event.stopPropagation()}
-        className="relative my-auto w-full max-w-lg overflow-hidden rounded-3xl border border-white/15 bg-[#0B1730] shadow-[0_40px_120px_-30px_rgba(20,115,230,0.7)]"
+        className="relative my-auto max-h-[calc(100dvh-1.5rem)] w-full max-w-lg overflow-y-auto overflow-x-hidden rounded-3xl border border-white/15 bg-[#0B1730] shadow-[0_40px_120px_-30px_rgba(20,115,230,0.7)]"
       >
         <div className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-[#F5B82E] to-transparent" />
         <div className="pointer-events-none absolute -right-20 -top-20 h-56 w-56 rounded-full bg-[#F5B82E]/20 blur-[80px]" />
@@ -266,15 +274,15 @@ const ConfirmPopup = ({ booking, reference, days, onClose }) => {
           </svg>
         </button>
 
-        <div className="relative p-7 sm:p-9">
-          <motion.span
+        <div className="relative p-5 sm:p-9">
+          <m.span
             initial={{ scale: 0.4, opacity: 0 }}
             animate={{ scale: 1, opacity: 1 }}
             transition={{ duration: 0.6, delay: 0.15, ease }}
-            className="flex h-16 w-16 items-center justify-center rounded-full border border-[#F5B82E]/60 bg-[#F5B82E]/15 shadow-[0_0_34px_rgba(245,184,46,0.45)]"
+            className="flex h-14 w-14 items-center justify-center rounded-full border border-[#F5B82E]/60 bg-[#F5B82E]/15 shadow sm:h-16 sm:w-16-[0_0_34px_rgba(245,184,46,0.45)]"
           >
             <Check className="h-8 w-8" color="#F5B82E" />
-          </motion.span>
+          </m.span>
           <h2 id="booking-title" className="mt-5 font-display text-2xl font-extrabold text-white sm:text-3xl">{popup.title}</h2>
           <p className="mt-2 text-slate-300">{popup.text}</p>
 
@@ -284,7 +292,7 @@ const ConfirmPopup = ({ booking, reference, days, onClose }) => {
 
           <dl className="mt-6 divide-y divide-white/10 rounded-2xl border border-white/10 bg-white/[0.04]">
             {rows.map(([label, value], index) => (
-              <motion.div
+              <m.div
                 key={label}
                 initial={{ opacity: 0, x: -12 }}
                 animate={{ opacity: 1, x: 0 }}
@@ -293,12 +301,12 @@ const ConfirmPopup = ({ booking, reference, days, onClose }) => {
               >
                 <dt className="w-24 shrink-0 text-xs font-bold uppercase tracking-widest text-slate-500">{label}</dt>
                 <dd className="break-words font-semibold text-white">{value}</dd>
-              </motion.div>
+              </m.div>
             ))}
           </dl>
 
           <div className="mt-7 flex flex-col gap-3 sm:flex-row">
-            <motion.button
+            <m.button
               type="button"
               onClick={onClose}
               whileHover={{ y: -2 }}
@@ -306,7 +314,7 @@ const ConfirmPopup = ({ booking, reference, days, onClose }) => {
               className="inline-flex flex-1 items-center justify-center rounded-xl bg-[#F5B82E] px-6 py-3.5 font-bold text-[#0B1730] shadow-[0_10px_30px_-10px_rgba(245,184,46,0.6)] outline-none transition-shadow duration-300 hover:shadow-[0_16px_40px_-10px_rgba(245,184,46,0.85)] focus-visible:ring-2 focus-visible:ring-white"
             >
               {popup.done}
-            </motion.button>
+            </m.button>
             <a
               href={mailHref}
               className="inline-flex flex-1 items-center justify-center rounded-xl border border-white/20 bg-white/5 px-6 py-3.5 text-center text-sm font-bold text-white outline-none transition-all duration-300 hover:border-white/45 hover:bg-white/10 focus-visible:ring-2 focus-visible:ring-[#F5B82E]"
@@ -315,14 +323,16 @@ const ConfirmPopup = ({ booking, reference, days, onClose }) => {
             </a>
           </div>
         </div>
-      </motion.div>
-    </motion.div>,
+      </m.div>
+    </m.div>,
     document.body,
   )
 }
 
 const Book = () => {
-  usePageMeta(meta.title, meta.description)
+  usePageMeta(meta)
+  const [searchParams] = useSearchParams()
+  const startingPoint = offers.find((item) => item.slug === searchParams.get('offer')) ?? null
   const [days] = useState(() => nextDays(10))
   const [step, setStep] = useState(0)
   const [booking, setBooking] = useState(emptyBooking)
@@ -379,7 +389,7 @@ const Book = () => {
 
   return (
     <>
-      <Hero />
+      <Hero startingPoint={startingPoint} />
       <section className="relative bg-[#0E1D3B] py-16 lg:py-24">
         <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(rgba(255,255,255,0.06)_1px,transparent_1px)] [background-size:26px_26px] [mask-image:radial-gradient(ellipse_at_center,black,transparent_75%)]" />
         <div className="relative mx-auto grid max-w-7xl items-stretch gap-6 px-4 sm:px-6 lg:grid-cols-[1.4fr_0.6fr] lg:gap-8 lg:px-8">
@@ -395,7 +405,7 @@ const Book = () => {
                 </p>
 
                 <AnimatePresence mode="wait" initial={false}>
-                  <motion.div
+                  <m.div
                     key={step}
                     initial={{ opacity: 0, x: 28 }}
                     animate={{ opacity: 1, x: 0 }}
@@ -473,7 +483,7 @@ const Book = () => {
                         </Field>
                       </div>
                     )}
-                  </motion.div>
+                  </m.div>
                 </AnimatePresence>
               </div>
 
@@ -489,7 +499,7 @@ const Book = () => {
                 ) : (
                   <span />
                 )}
-                <motion.button
+                <m.button
                   type="button"
                   disabled={!isLast && !canContinue}
                   onClick={isLast ? confirm : () => setStep(step + 1)}
@@ -500,7 +510,7 @@ const Book = () => {
                   <span className="pointer-events-none absolute inset-y-0 left-0 w-1/3 animate-shimmer bg-gradient-to-r from-transparent via-white/60 to-transparent" />
                   <span className="relative">{isLast ? 'Confirm booking' : 'Continue'}</span>
                   <Arrow className="relative h-4 w-4 transition-transform duration-300 group-hover:translate-x-1" />
-                </motion.button>
+                </m.button>
               </div>
             </div>
           </SpotlightCard>
@@ -510,7 +520,7 @@ const Book = () => {
       </section>
 
       <AnimatePresence>
-        {confirmed && <ConfirmPopup key="popup" booking={confirmed.booking} reference={confirmed.reference} days={days} onClose={closePopup} />}
+        {confirmed && <ConfirmPopup key="popup" startingPoint={startingPoint} booking={confirmed.booking} reference={confirmed.reference} days={days} onClose={closePopup} />}
       </AnimatePresence>
     </>
   )

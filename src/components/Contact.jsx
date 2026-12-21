@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { useSearchParams } from 'react-router'
-import { motion } from 'framer-motion'
+import { m } from 'framer-motion'
 import usePageMeta from '../hooks/usePageMeta'
 import NetworkCanvas from './ui/NetworkCanvas'
 import SpotlightCard from './ui/SpotlightCard'
@@ -14,20 +14,20 @@ import { details, email, formCopy, hero, map, meta, socials } from '../data/cont
 import { rgba, tint } from '../lib/color'
 import { ease, rise, stagger } from '../lib/motion'
 
-const initialForm = { name: '', email: '', company: '', phone: '', service: '', message: '', consent: false }
+const initialForm = { name: '', email: '', company: '', timeline: '', service: '', message: '', consent: false }
 
 const validators = {
   name: (v) => (v.trim().length < 2 ? 'Please enter your full name.' : ''),
   email: (v) => (/^\S+@\S+\.\S+$/.test(v.trim()) ? '' : 'Please enter a valid work email.'),
   company: (v) => (v.trim() ? '' : 'Please enter your company name.'),
-  phone: (v) => (!v.trim() || /^[+\d][\d\s()-]{6,}$/.test(v.trim()) ? '' : 'Please enter a valid phone number.'),
-  service: (v) => (v ? '' : 'Please choose a service.'),
+  timeline: () => '',
+  service: (v) => (v ? '' : 'Please choose a practice.'),
   message: (v) => (v.trim().length < 20 ? 'Tell us a little more (at least 20 characters).' : ''),
   consent: (v) => (v ? '' : 'Please agree so we can contact you.'),
 }
 
 const Reveal = ({ children, className = '', delay = 0 }) => (
-  <motion.div
+  <m.div
     initial={{ opacity: 0, y: 28 }}
     whileInView={{ opacity: 1, y: 0 }}
     viewport={{ once: true, margin: '-60px' }}
@@ -35,7 +35,7 @@ const Reveal = ({ children, className = '', delay = 0 }) => (
     className={className}
   >
     {children}
-  </motion.div>
+  </m.div>
 )
 
 const Eyebrow = ({ children }) => (
@@ -50,14 +50,14 @@ const Eyebrow = ({ children }) => (
 
 const Word = ({ children, delay, className = '' }) => (
   <span className="inline-block overflow-hidden pb-[0.14em] align-bottom">
-    <motion.span
+    <m.span
       className={`inline-block ${className}`}
       initial={{ y: '115%' }}
       animate={{ y: 0 }}
       transition={{ duration: 0.9, delay, ease }}
     >
       {children}
-    </motion.span>
+    </m.span>
   </span>
 )
 
@@ -68,12 +68,12 @@ const Hero = () => (
     <div className="pointer-events-none absolute -left-32 top-0 -z-10 h-[360px] w-[360px] animate-float rounded-full bg-[#1473E6]/20 blur-[110px]" />
     <div className="pointer-events-none absolute -right-24 bottom-0 -z-10 h-[300px] w-[300px] animate-float rounded-full bg-[#F5B82E]/10 blur-[110px]" style={{ animationDelay: '2s' }} />
 
-    <div className="relative mx-auto max-w-7xl px-4 pb-16 pt-28 sm:px-6 sm:pt-32 lg:px-8 lg:pb-20 lg:pt-36">
+    <div className="relative mx-auto max-w-7xl px-4 pb-16 pt-10 sm:px-6 sm:pt-12 lg:px-8 lg:pb-20 lg:pt-14">
       <div className="grid items-center gap-14 lg:grid-cols-[1.1fr_0.9fr] lg:gap-10">
-      <motion.div variants={stagger(0.1, 0.1)} initial="hidden" animate="show" className="max-w-3xl">
-        <motion.div variants={rise}>
+      <m.div variants={stagger(0.1, 0.1)} initial="hidden" animate="show" className="max-w-3xl">
+        <m.div variants={rise}>
           <Eyebrow>{hero.badge}</Eyebrow>
-        </motion.div>
+        </m.div>
         <h1 className="mt-7 font-display text-[2.3rem] font-extrabold leading-[1.08] tracking-tight text-white sm:text-5xl lg:text-6xl">
           {hero.lead.map((line, index) => (
             <span key={line} className="block">
@@ -89,10 +89,10 @@ const Hero = () => (
             </Word>
           </span>
         </h1>
-        <motion.p variants={rise} className="mt-7 max-w-xl text-lg leading-relaxed text-slate-300 sm:text-xl">
+        <m.p variants={rise} className="mt-7 max-w-xl text-lg leading-relaxed text-slate-300 sm:text-xl">
           {hero.text}
-        </motion.p>
-      </motion.div>
+        </m.p>
+      </m.div>
       <ContactChart />
       </div>
     </div>
@@ -142,8 +142,8 @@ const ContactForm = () => {
       `Name: ${form.name.trim()}`,
       `Email: ${form.email.trim()}`,
       `Company: ${form.company.trim()}`,
-      form.phone.trim() && `Phone: ${form.phone.trim()}`,
-      `Service: ${service ? `${service.name} (${service.field})` : form.service}`,
+      form.timeline.trim() && `Timeline: ${form.timeline.trim()}`,
+      `Practice: ${service ? `${service.name} (${service.field})` : form.service}`,
       '',
       form.message.trim(),
     ]
@@ -157,14 +157,14 @@ const ContactForm = () => {
   if (sent) {
     return (
       <div className="flex h-full min-h-[420px] flex-col items-center justify-center p-8 text-center sm:p-12">
-        <motion.span
+        <m.span
           initial={{ scale: 0.5, opacity: 0 }}
           animate={{ scale: 1, opacity: 1 }}
           transition={{ duration: 0.6, ease }}
           className="flex h-16 w-16 items-center justify-center rounded-full border border-[#F5B82E]/60 bg-[#F5B82E]/15 shadow-[0_0_30px_rgba(245,184,46,0.4)]"
         >
           <Check className="h-8 w-8" color="#F5B82E" />
-        </motion.span>
+        </m.span>
         <h3 className="mt-6 font-display text-2xl font-bold text-white">{formCopy.successTitle}</h3>
         <p className="mt-3 max-w-sm text-base leading-relaxed text-slate-300">
           {formCopy.successText}{' '}
@@ -189,21 +189,21 @@ const ContactForm = () => {
       </p>
 
       <div className="mt-8 grid gap-5 sm:grid-cols-2">
-        <Field id="name" label="Full name" required error={errors.name}>
+        <Field id="name" label="Name" required error={errors.name}>
           <input {...fieldProps('name')} type="text" autoComplete="name" placeholder="Jane Doe" aria-required="true" />
         </Field>
-        <Field id="email" label="Work email" required error={errors.email}>
+        <Field id="email" label="Business email" required error={errors.email}>
           <input {...fieldProps('email')} type="email" autoComplete="email" placeholder="jane@company.com" aria-required="true" />
         </Field>
-        <Field id="company" label="Company name" required error={errors.company}>
+        <Field id="company" label="Organisation" required error={errors.company}>
           <input {...fieldProps('company')} type="text" autoComplete="organization" placeholder="Your company" aria-required="true" />
         </Field>
-        <Field id="phone" label="Phone" error={errors.phone}>
-          <input {...fieldProps('phone')} type="tel" autoComplete="tel" placeholder="+1 555 000 0000" />
+        <Field id="timeline" label="Timeline" error={errors.timeline}>
+          <input {...fieldProps('timeline')} type="text" placeholder="e.g. audit in 6 weeks" />
         </Field>
-        <Field id="service" label="Service of interest" required error={errors.service} className="sm:col-span-2">
+        <Field id="service" label="Practice / topic" required error={errors.service} className="sm:col-span-2">
           <select {...fieldProps('service')} aria-required="true" className={`${inputClass(errors.service)} [&>option]:bg-[#0B1730] [&>option]:text-white`}>
-            <option value="">Choose a service</option>
+            <option value="">Choose a practice</option>
             {services.map((service) => (
               <option key={service.slug} value={service.slug}>
                 UNEVENT {service.name} ({service.field})
@@ -212,7 +212,7 @@ const ContactForm = () => {
             <option value="general">Not sure yet</option>
           </select>
         </Field>
-        <Field id="message" label="Business requirements" required error={errors.message} className="sm:col-span-2">
+        <Field id="message" label="Brief description of the issue" required error={errors.message} className="sm:col-span-2">
           <textarea {...fieldProps('message')} rows={5} placeholder="Tell us what you are dealing with..." aria-required="true" className={`${inputClass(errors.message)} resize-none`} />
         </Field>
       </div>
@@ -236,7 +236,7 @@ const ContactForm = () => {
       </div>
 
       <div className="mt-auto pt-8">
-      <motion.button
+      <m.button
         type="submit"
         whileHover={{ y: -2 }}
         whileTap={{ scale: 0.97 }}
@@ -245,7 +245,7 @@ const ContactForm = () => {
         <span className="pointer-events-none absolute inset-y-0 left-0 w-1/3 animate-shimmer bg-gradient-to-r from-transparent via-white/60 to-transparent" />
         <span className="relative">{formCopy.submit}</span>
         <Arrow className="relative h-4 w-4 transition-transform duration-300 group-hover:translate-x-1" />
-      </motion.button>
+      </m.button>
       </div>
     </form>
   )
@@ -281,7 +281,7 @@ const DetailRow = ({ row }) => {
 const SocialLink = ({ social }) => {
   const [hovered, setHovered] = useState(false)
   return (
-    <motion.a
+    <m.a
       href={social.href}
       target="_blank"
       rel="noopener noreferrer"
@@ -304,7 +304,7 @@ const SocialLink = ({ social }) => {
       <svg viewBox="0 0 24 24" fill="currentColor" className="h-5 w-5" aria-hidden="true">
         <path d={social.d} fillRule={social.evenodd ? 'evenodd' : 'nonzero'} />
       </svg>
-    </motion.a>
+    </m.a>
   )
 }
 
@@ -338,19 +338,22 @@ const DetailsCard = () => (
         <p className="mt-4 text-sm leading-relaxed text-slate-400">{details.helpText}</p>
       </div>
 
-      <div className="mt-6 border-t border-white/10 pt-6">
-        <p className="text-xs font-bold uppercase tracking-widest text-slate-500">{details.socialsTitle}</p>
-        <div className="mt-4 flex flex-wrap gap-3">
-          {socials.map((social) => (
-            <SocialLink key={social.name} social={social} />
-          ))}
+      {socials.length > 0 && (
+        <div className="mt-6 border-t border-white/10 pt-6">
+          <p className="text-xs font-bold uppercase tracking-widest text-slate-500">{details.socialsTitle}</p>
+          <div className="mt-4 flex flex-wrap gap-3">
+            {socials.map((social) => (
+              <SocialLink key={social.name} social={social} />
+            ))}
+          </div>
         </div>
-      </div>
+      )}
     </div>
   </SpotlightCard>
 )
 
 const MapCard = () => {
+  if (!map) return null
   const src = `https://www.google.com/maps?q=${encodeURIComponent(map.query)}&output=embed`
   const link = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(map.query)}`
   const directions = `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(map.query)}`
@@ -392,7 +395,7 @@ const MapCard = () => {
 }
 
 const Contact = () => {
-  usePageMeta(meta.title, meta.description)
+  usePageMeta(meta)
 
   return (
     <>
@@ -416,13 +419,15 @@ const Contact = () => {
         <CtaSection />
       </div>
 
-      <section className="relative bg-[#0B1730] py-16 lg:py-24">
-        <div className="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <Reveal>
-            <MapCard />
-          </Reveal>
-        </div>
-      </section>
+      {map && (
+        <section className="relative bg-[#0B1730] py-16 lg:py-24">
+          <div className="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+            <Reveal>
+              <MapCard />
+            </Reveal>
+          </div>
+        </section>
+      )}
     </>
   )
 }

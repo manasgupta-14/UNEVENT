@@ -1,20 +1,11 @@
-import { motion } from 'framer-motion'
 import SectionHeading from './ui/SectionHeading'
-import { rise, stagger, viewport } from '../lib/motion'
 
-const points = [
-  {
-    label: 'What we do',
-    text: 'Find weak spots in security, contracts, compliance and technology, then fix them early.',
-  },
-  {
-    label: 'Who we help',
-    text: 'Businesses that handle customer data, sign contracts and answer to auditors.',
-  },
-  {
-    label: 'Why "UNEVENT"',
-    text: 'When risk is handled well, nothing happens. That is the result we aim for.',
-  },
+const triggers = [
+  'An enterprise security review',
+  'Vendor or contract exposure',
+  'Privacy obligations',
+  'Audit evidence requests',
+  'AI or technology adoption',
 ]
 
 const AboutSection = () => (
@@ -22,28 +13,19 @@ const AboutSection = () => (
     <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
       <SectionHeading
         badge="About UNEVENT"
-        title="We stop business problems before they start."
-        text="UNEVENT is a risk-prevention company. One team covers cybersecurity, legal risk, compliance and custom software."
+        title="Risk advisory, built around proof."
+        text="Risk rarely arrives as one isolated problem. A security weakness can delay a sale; a contract clause can expand liability; a compliance gap can leave evidence missing; and a disconnected workflow can make every control harder to operate. UNEVENT brings risk advisory and technology together across Protect, Counsel, Govern and Labs—helping teams identify what matters, act on it and stay ready as conditions change."
       />
 
-      <motion.div
-        variants={stagger(0.1)}
-        initial="hidden"
-        whileInView="show"
-        viewport={viewport}
-        className="mt-12 grid gap-6 md:grid-cols-3"
-      >
-        {points.map((point) => (
-          <motion.div key={point.label} variants={rise} className="rounded-2xl border border-slate-200 bg-[#F8FAFC] p-6">
-            <h3 className="font-display text-lg font-bold text-[#0B1730]">{point.label}</h3>
-            <p className="mt-2 text-[15px] leading-relaxed text-[#334155]">{point.text}</p>
-          </motion.div>
-        ))}
-      </motion.div>
+      <div className="mt-10 max-w-3xl">
+        <p className="text-sm font-bold uppercase tracking-wider text-slate-500">Common reasons teams call us</p>
+        <ul className="mt-4 flex flex-wrap gap-2.5">
+          {triggers.map((item) => (
+            <li key={item} className="rounded-full border border-slate-200 bg-[#F8FAFC] px-4 py-2 text-sm font-semibold text-[#0B1730]">{item}</li>
+          ))}
+        </ul>
+      </div>
 
-      <p className="mt-8 text-sm text-slate-500">
-        UNEVENT is not a law firm. Legal advice comes from qualified lawyers, and we work alongside yours.
-      </p>
     </div>
   </section>
 )

@@ -1,29 +1,61 @@
+import { lazy, Suspense, useEffect, useRef, useState } from 'react'
 import Hero from './components/Hero'
 import Marquee from './components/Marquee'
-import AboutSection from './components/AboutSection'
-import ServicesSection from './components/ServicesSection'
-import ApproachSection from './components/ApproachSection'
-import IndustriesSection from './components/IndustriesSection'
-import InsightsSection from './components/InsightsSection'
-import CtaSection from './components/CtaSection'
 import usePageMeta from './hooks/usePageMeta'
+
+const AboutSection = lazy(() => import('./components/AboutSection'))
+const ServicesSection = lazy(() => import('./components/ServicesSection'))
+const ApproachSection = lazy(() => import('./components/ApproachSection'))
+const OffersSection = lazy(() => import('./components/OffersSection'))
+const IndustriesSection = lazy(() => import('./components/IndustriesSection'))
+const InsightsSection = lazy(() => import('./components/InsightsSection'))
+const CtaSection = lazy(() => import('./components/CtaSection'))
+
+const Lazy = ({ children, id }) => {
+  const [near, setNear] = useState(true)
+  const ref = useRef(null)
+
+  useEffect(() => {
+    const node = ref.current
+    if (near || !node) return undefined
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) {
+          setNear(true)
+          observer.disconnect()
+        }
+      },
+      { rootMargin: '900px 0px' },
+    )
+    observer.observe(node)
+    return () => observer.disconnect()
+  }, [near])
+
+  const placeholder = <div id={id} aria-hidden="true" />
+
+  if (!near) return <div ref={ref}>{placeholder}</div>
+  return <Suspense fallback={placeholder}>{children}</Suspense>
+}
 
 const Home = () => {
   usePageMeta({
-    title: 'UNEVENT | Cybersecurity, Legal Risk, Compliance & Tech',
-    description: 'UNEVENT helps businesses stop cyber, legal and compliance problems before they happen, and builds the software that keeps them stopped.',
+    title: 'UNEVENT | Risk Advisory: Cyber, Legal, Compliance & Technology',
+    description: 'UNEVENT is a risk advisory firm that helps organisations identify and prioritise cyber, legal and compliance exposure, turn findings into practical controls, and use curated products and services plus in-house technology to strengthen prevention, readiness and response.',
   })
 
   return (
     <>
-      <Hero />
-      <Marquee />
-      <AboutSection />
-      <ServicesSection />
-      <ApproachSection />
-      <IndustriesSection />
-      <InsightsSection />
-      <CtaSection />
+      <div className="flex min-h-[calc(100svh-4.1rem)] flex-col">
+        <Hero />
+        <Marquee />
+      </div>
+      <Lazy id="practice"><ServicesSection /></Lazy>
+      <Lazy id="approach"><ApproachSection /></Lazy>
+      <Lazy id="offers"><OffersSection /></Lazy>
+      <Lazy id="industries"><IndustriesSection /></Lazy>
+      <Lazy id="insights"><InsightsSection /></Lazy>
+      <Lazy id="about"><AboutSection /></Lazy>
+      <Lazy id="contact"><CtaSection /></Lazy>
     </>
   )
 }

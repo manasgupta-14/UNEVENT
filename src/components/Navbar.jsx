@@ -4,29 +4,41 @@ import { useLocation, useNavigate } from 'react-router'
 import {
   AnimatePresence,
   MotionConfig,
-  motion,
+  m,
   useMotionValueEvent,
   useScroll,
   useSpring,
 } from 'framer-motion'
 import MagneticButton from './ui/MagneticButton'
 import { Logo } from './ui/Logo'
-import { Arrow } from './ui/icons'
-import { icons, services } from '../data/services'
+import { Arrow, ServiceImage } from './ui/icons'
+import { services } from '../data/services'
+import { rectOf } from '../lib/pointer'
 
 const navItems = [
   { key: 'home', label: 'Home', href: '#' },
-  { key: 'services', label: 'Services', mega: true },
+  { key: 'practice', label: 'Practices', mega: true },
   { key: 'industries', label: 'Industries', href: '/industries' },
   { key: 'insights', label: 'Insights', href: '/insights' },
-  { key: 'case-studies', label: 'Case Studies', href: '/case-studies' },
+  { key: 'case-studies', label: 'Scenarios', href: '/scenarios' },
+  { key: 'samples', label: 'Deliverables', href: '/samples' },
   { key: 'about', label: 'About', href: '/about' },
   { key: 'contact', label: 'Contact', href: '/contact' },
 ]
 
-const spyIds = ['industries', 'insights', 'contact']
+const sectionKeys = {
+  home: 'home',
+  practice: 'practice',
+  approach: 'practice',
+  industries: 'industries',
+  insights: 'insights',
+  about: 'about',
+  contact: 'contact',
+}
 
-const routeKeys = ['about', 'contact', 'industries', 'insights', 'case-studies']
+const sectionOrder = Object.keys(sectionKeys)
+
+const routeKeys = ['about', 'contact', 'industries', 'insights', 'case-studies', 'samples']
 
 const ease = [0.22, 1, 0.36, 1]
 
@@ -40,23 +52,10 @@ const itemVariants = {
   show: { opacity: 1, y: 0, transition: { duration: 0.35, ease } },
 }
 
-const ServiceIcon = ({ id, color, className = 'h-5 w-5' }) => (
-  <svg
-    viewBox="0 0 24 24"
-    fill="none"
-    stroke={color}
-    strokeWidth="1.7"
-    strokeLinecap="round"
-    strokeLinejoin="round"
-    className={className}
-    aria-hidden="true"
-  >
-    <path d={icons[id]} />
-  </svg>
-)
+const ServiceIcon = ({ id, className = 'h-5 w-5' }) => <ServiceImage id={id} className={className} />
 
 const Chevron = ({ open }) => (
-  <motion.svg
+  <m.svg
     viewBox="0 0 24 24"
     fill="none"
     stroke="currentColor"
@@ -69,21 +68,21 @@ const Chevron = ({ open }) => (
     aria-hidden="true"
   >
     <path d="M6 9l6 6 6-6" />
-  </motion.svg>
+  </m.svg>
 )
 
 const ServiceTile = ({ service, onNavigate }) => {
   const handleMove = (event) => {
-    const rect = event.currentTarget.getBoundingClientRect()
+    const rect = rectOf(event.currentTarget)
     event.currentTarget.style.setProperty('--x', `${event.clientX - rect.left}px`)
     event.currentTarget.style.setProperty('--y', `${event.clientY - rect.top}px`)
   }
 
   return (
-    <motion.a
+    <m.a
       variants={itemVariants}
       href={service.href}
-      onClick={() => onNavigate('services')}
+      onClick={() => onNavigate('practice')}
       onMouseMove={handleMove}
       whileHover={{ y: -3 }}
       transition={{ duration: 0.25, ease }}
@@ -112,26 +111,26 @@ const ServiceTile = ({ service, onNavigate }) => {
         </span>
         <span className="mt-1.5 block text-[13px] leading-relaxed text-slate-400">{service.desc}</span>
         <span className="mt-3 inline-flex items-center gap-1.5 text-xs font-semibold text-slate-300 transition-colors group-hover:text-white">
-          Explore Service
+          Explore Practice
           <Arrow className="h-3.5 w-3.5 transition-transform duration-300 group-hover:translate-x-1" />
         </span>
       </span>
-    </motion.a>
+    </m.a>
   )
 }
 
 const MegaMenu = ({ onNavigate, onEnter, onLeave }) => (
-  <motion.div
+  <m.div
     initial={{ opacity: 0, y: -10, clipPath: 'inset(0 0 100% 0)' }}
     animate={{ opacity: 1, y: 0, clipPath: 'inset(0 0 0% 0)', transition: { duration: 0.4, ease } }}
-    exit={{ opacity: 0, y: -6, clipPath: 'inset(0 0 40% 0)', transition: { duration: 0.18 } }}
+    exit={{ opacity: 0, y: -6, clipPath: 'inset(0 0 40% 0)', pointerEvents: 'none', transition: { duration: 0.18 } }}
     onMouseEnter={onEnter}
     onMouseLeave={onLeave}
-    className="absolute inset-x-0 top-full hidden border-t border-white/10 bg-[#0B1730]/95 shadow-[0_40px_80px_-20px_rgba(0,0,0,0.75)] backdrop-blur-2xl lg:block"
+    className="absolute inset-x-0 top-full hidden border-t border-white/10 bg-[#101F3D]/95 shadow-[0_40px_80px_-20px_rgba(0,0,0,0.75)] backdrop-blur-2xl xl:block"
   >
     <div className="pointer-events-none absolute inset-0 animate-scan bg-[radial-gradient(rgba(255,255,255,0.07)_1px,transparent_1px)] [background-size:22px_22px] [mask-image:linear-gradient(to_bottom,black,transparent_85%)]" />
     <div className="pointer-events-none absolute -top-24 left-1/4 h-48 w-96 rounded-full bg-[#1473E6]/20 blur-3xl" />
-    <motion.div
+    <m.div
       variants={listVariants}
       initial="hidden"
       animate="show"
@@ -142,7 +141,7 @@ const MegaMenu = ({ onNavigate, onEnter, onLeave }) => (
           <ServiceTile key={service.id} service={service} onNavigate={onNavigate} />
         ))}
       </div>
-      <motion.div
+      <m.div
         variants={itemVariants}
         className="relative col-span-4 flex flex-col justify-between overflow-hidden rounded-2xl border border-[#F5B82E]/25 bg-gradient-to-br from-[#F5B82E]/15 via-[#F5B82E]/5 to-transparent p-6"
       >
@@ -153,7 +152,7 @@ const MegaMenu = ({ onNavigate, onEnter, onLeave }) => (
             <span className="absolute inline-flex h-full w-full animate-ping-slow rounded-full bg-[#F5B82E]" />
             <span className="relative inline-flex h-3 w-3 rounded-full bg-[#F5B82E]" />
           </span>
-          <h3 className="text-lg font-bold leading-snug text-white">Not sure which division fits?</h3>
+          <h3 className="text-lg font-bold leading-snug text-white">Not sure which practice fits?</h3>
           <p className="mt-2 text-[13px] leading-relaxed text-slate-300">
             Tell us what you are dealing with and we will map it to the right team.
           </p>
@@ -161,9 +160,9 @@ const MegaMenu = ({ onNavigate, onEnter, onLeave }) => (
         <MagneticButton href="/book" onClick={() => onNavigate('book')} className="relative mt-6 self-start">
           Book a Consultation
         </MagneticButton>
-      </motion.div>
-    </motion.div>
-  </motion.div>
+      </m.div>
+    </m.div>
+  </m.div>
 )
 
 const MobileDrawer = ({ open, onClose, active, onNavigate }) => {
@@ -177,8 +176,8 @@ const MobileDrawer = ({ open, onClose, active, onNavigate }) => {
   return createPortal(
     <AnimatePresence>
       {open && (
-        <div className="fixed inset-0 z-[70] lg:hidden">
-          <motion.div
+        <div className="fixed inset-0 z-[70] xl:hidden">
+          <m.div
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
@@ -186,7 +185,7 @@ const MobileDrawer = ({ open, onClose, active, onNavigate }) => {
             onClick={onClose}
             className="absolute inset-0 bg-[#050B18]/75 backdrop-blur-sm"
           />
-          <motion.aside
+          <m.aside
             role="dialog"
             aria-modal="true"
             aria-label="Main menu"
@@ -194,14 +193,14 @@ const MobileDrawer = ({ open, onClose, active, onNavigate }) => {
             animate={{ x: 0 }}
             exit={{ x: '100%' }}
             transition={{ type: 'spring', stiffness: 320, damping: 34 }}
-            className="absolute right-0 top-0 flex h-full w-[88%] max-w-sm flex-col overflow-hidden border-l border-white/10 bg-[#0B1730] shadow-2xl"
+            className="absolute right-0 top-0 flex h-dvh w-[88%] max-w-sm flex-col overflow-hidden border-l border-white/10 bg-[#0B1730] shadow-2xl"
           >
             <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(rgba(255,255,255,0.06)_1px,transparent_1px)] [background-size:22px_22px] [mask-image:linear-gradient(to_bottom,black,transparent_70%)]" />
             <div className="pointer-events-none absolute -right-16 -top-16 h-56 w-56 rounded-full bg-[#1473E6]/25 blur-3xl" />
 
-            <div className="relative flex h-20 shrink-0 items-center justify-between border-b border-white/10 px-5">
+            <div className="relative flex h-16 shrink-0 items-center justify-between border-b border-white/10 px-5 pt-[env(safe-area-inset-top)]">
               <Logo onClick={() => onNavigate('home')} />
-              <motion.button
+              <m.button
                 ref={closeRef}
                 onClick={onClose}
                 whileTap={{ scale: 0.9, rotate: 90 }}
@@ -211,10 +210,10 @@ const MobileDrawer = ({ open, onClose, active, onNavigate }) => {
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" className="h-5 w-5">
                   <path d="M6 6l12 12M18 6L6 18" />
                 </svg>
-              </motion.button>
+              </m.button>
             </div>
 
-            <motion.nav
+            <m.nav
               variants={listVariants}
               initial="hidden"
               animate="show"
@@ -222,18 +221,18 @@ const MobileDrawer = ({ open, onClose, active, onNavigate }) => {
             >
               {navItems.map((item) =>
                 item.mega ? (
-                  <motion.div key={item.key} variants={itemVariants}>
+                  <m.div key={item.key} variants={itemVariants}>
                     <button
                       onClick={() => setServicesOpen((value) => !value)}
                       aria-expanded={servicesOpen}
                       className="flex w-full items-center justify-between rounded-xl px-4 py-3.5 text-left text-base font-semibold text-slate-200 outline-none transition-colors hover:bg-white/5 focus-visible:ring-2 focus-visible:ring-[#F5B82E]"
                     >
-                      Services
+                      Practices
                       <Chevron open={servicesOpen} />
                     </button>
                     <AnimatePresence initial={false}>
                       {servicesOpen && (
-                        <motion.div
+                        <m.div
                           initial={{ height: 0, opacity: 0 }}
                           animate={{ height: 'auto', opacity: 1 }}
                           exit={{ height: 0, opacity: 0 }}
@@ -245,7 +244,7 @@ const MobileDrawer = ({ open, onClose, active, onNavigate }) => {
                               <a
                                 key={service.id}
                                 href={service.href}
-                                onClick={() => onNavigate('services')}
+                                onClick={() => onNavigate('practice')}
                                 className="flex items-center gap-3 rounded-xl px-3 py-2.5 outline-none transition-colors hover:bg-white/5 focus-visible:ring-2 focus-visible:ring-[#F5B82E]"
                               >
                                 <span
@@ -261,12 +260,12 @@ const MobileDrawer = ({ open, onClose, active, onNavigate }) => {
                               </a>
                             ))}
                           </div>
-                        </motion.div>
+                        </m.div>
                       )}
                     </AnimatePresence>
-                  </motion.div>
+                  </m.div>
                 ) : (
-                  <motion.a
+                  <m.a
                     key={item.key}
                     variants={itemVariants}
                     href={item.href}
@@ -276,17 +275,17 @@ const MobileDrawer = ({ open, onClose, active, onNavigate }) => {
                   >
                     {item.label}
                     {active === item.key && <span className="h-1.5 w-1.5 rounded-full bg-[#F5B82E]" />}
-                  </motion.a>
+                  </m.a>
                 )
               )}
-            </motion.nav>
+            </m.nav>
 
-            <div className="relative shrink-0 border-t border-white/10 p-5">
+            <div className="relative shrink-0 space-y-3 border-t border-white/10 p-5 pb-[max(1.25rem,env(safe-area-inset-bottom))]">
               <MagneticButton href="/book" onClick={() => onNavigate('book')} size="lg" className="w-full">
                 Book a Consultation
               </MagneticButton>
             </div>
-          </motion.aside>
+          </m.aside>
         </div>
       )}
     </AnimatePresence>,
@@ -297,7 +296,7 @@ const MobileDrawer = ({ open, onClose, active, onNavigate }) => {
 const Navbar = () => {
   const { pathname } = useLocation()
   const navigate = useNavigate()
-  const onService = pathname.startsWith('/services')
+  const onService = pathname.startsWith('/practice')
   const onAbout = pathname === '/about'
   const onContact = pathname === '/contact'
   const [scrolled, setScrolled] = useState(false)
@@ -311,21 +310,22 @@ const Navbar = () => {
     ? 'industries'
     : pathname.startsWith('/insights')
       ? 'insights'
-      : pathname.startsWith('/case-studies')
+      : pathname.startsWith('/scenarios')
         ? 'case-studies'
-        : onAbout
+        : pathname.startsWith('/samples')
+          ? 'samples'
+          : onAbout
           ? 'about'
           : onContact
             ? 'contact'
             : null
-  const current = onService ? 'services' : routeKey ?? active
+  const current = onService ? 'practice' : routeKey ?? active
 
   const { scrollY, scrollYProgress } = useScroll()
   const progress = useSpring(scrollYProgress, { stiffness: 140, damping: 28, mass: 0.4 })
 
   useMotionValueEvent(scrollY, 'change', (value) => {
     setScrolled(value > 12)
-    if (value < 160) setActive('home')
   })
 
   const openMega = useCallback(() => {
@@ -335,7 +335,7 @@ const Navbar = () => {
 
   const closeMega = useCallback(() => {
     clearTimeout(closeTimer.current)
-    closeTimer.current = setTimeout(() => setMegaOpen(false), 140)
+    closeTimer.current = setTimeout(() => setMegaOpen(false), 220)
   }, [])
 
   const handleNavigate = useCallback((key) => {
@@ -370,7 +370,7 @@ const Navbar = () => {
       if (headerRef.current && !headerRef.current.contains(event.target)) setMegaOpen(false)
     }
     const onResize = () => {
-      if (window.innerWidth >= 1024) setMenuOpen(false)
+      if (window.innerWidth >= 1280) setMenuOpen(false)
     }
     window.addEventListener('keydown', onKey)
     document.addEventListener('pointerdown', onPointer)
@@ -392,41 +392,77 @@ const Navbar = () => {
 
   useEffect(() => {
     if (pathname !== '/') return undefined
-    const targets = spyIds.map((id) => document.getElementById(id)).filter(Boolean)
-    if (!targets.length) return undefined
-    const observer = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => {
-          if (entry.isIntersecting) setActive(entry.target.id)
+    let frame = 0
+    let marks = []
+    let pageHeight = 0
+
+    const measure = () => {
+      marks = sectionOrder
+        .map((id) => {
+          const element = document.getElementById(id)
+          return element ? { key: sectionKeys[id], top: element.getBoundingClientRect().top + window.scrollY } : null
         })
-      },
-      { rootMargin: '-40% 0px -55% 0px' }
-    )
-    targets.forEach((target) => observer.observe(target))
-    return () => observer.disconnect()
+        .filter(Boolean)
+        .sort((a, b) => a.top - b.top)
+      pageHeight = document.documentElement.scrollHeight
+    }
+
+    const update = () => {
+      frame = 0
+      const line = window.scrollY + (headerRef.current?.offsetHeight ?? 64) + 24
+      let key = 'home'
+      marks.forEach((mark) => {
+        if (mark.top <= line) key = mark.key
+      })
+      if (window.innerHeight + window.scrollY >= pageHeight - 6) key = 'contact'
+      setActive(key)
+    }
+
+    const schedule = () => {
+      if (!frame) frame = requestAnimationFrame(update)
+    }
+
+    const remeasure = () => {
+      measure()
+      schedule()
+    }
+
+    remeasure()
+    window.addEventListener('scroll', schedule, { passive: true })
+    window.addEventListener('resize', remeasure)
+    const observer = new ResizeObserver(remeasure)
+    observer.observe(document.body)
+
+    return () => {
+      window.removeEventListener('scroll', schedule)
+      window.removeEventListener('resize', remeasure)
+      observer.disconnect()
+      if (frame) cancelAnimationFrame(frame)
+    }
   }, [pathname])
 
   return (
     <MotionConfig reducedMotion="user">
       <header
         ref={headerRef}
-        className={`sticky top-0 z-50 border-b transition-all duration-500 ${scrolled
-            ? 'border-white/10 bg-[#0B1730]/80 shadow-[0_12px_40px_-14px_rgba(0,0,0,0.7)] backdrop-blur-xl'
-            : 'border-transparent bg-[#0B1730]'
+        className={`sticky top-0 z-50 border-b border-white/10 pt-[env(safe-area-inset-top)] transition-[background-color,box-shadow] duration-300 ${scrolled
+            ? 'bg-[#101F3D]/90 shadow-[0_14px_36px_-16px_rgba(0,0,0,0.75)] backdrop-blur-xl'
+            : 'bg-[#101F3D] shadow-[0_8px_24px_-14px_rgba(0,0,0,0.55)]'
           }`}
       >
         <div className="mx-auto flex max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
-          <div className={`flex w-full items-center justify-between transition-[height] duration-500 ease-out ${scrolled ? 'h-16' : 'h-20'}`}>
-            <Logo onClick={handleHome} />
+          <div className="flex h-16 w-full items-center justify-between">
+            <Logo onClick={handleHome} halo />
 
-            <nav aria-label="Primary" className="hidden lg:block">
+            <nav aria-label="Primary" className="hidden xl:block">
               <ul className="flex items-center gap-1" onMouseLeave={() => setHovered(null)}>
                 {navItems.map((item) => {
-                  const isActive = item.mega ? megaOpen || onService : current === item.key
+                  const isActive = current === item.key
+                  const lit = isActive || (item.mega && megaOpen)
                   const content = (
                     <>
                       {hovered === item.key && (
-                        <motion.span
+                        <m.span
                           layoutId="nav-hover"
                           className="absolute inset-0 rounded-lg bg-white/[0.08]"
                           transition={{ type: 'spring', stiffness: 420, damping: 34 }}
@@ -436,29 +472,42 @@ const Navbar = () => {
                         {item.label}
                         {item.mega && <Chevron open={megaOpen} />}
                       </span>
-                      {isActive && (
-                        <motion.span
-                          layoutId={item.mega ? undefined : 'nav-active'}
-                          className="absolute inset-x-4 -bottom-0.5 h-[2px] rounded-full bg-[#F5B82E]"
+                      {isActive && pathname !== '/' && (
+                        <m.span
+                          layoutId="nav-active"
+                          className="absolute inset-x-3 bottom-0.5 h-[2px] rounded-full bg-[#F5B82E]"
                           transition={{ type: 'spring', stiffness: 420, damping: 34 }}
                         />
                       )}
                     </>
                   )
 
-                  const cls = `relative block rounded-lg px-4 py-2 text-sm font-semibold outline-none transition-colors duration-200 focus-visible:ring-2 focus-visible:ring-[#F5B82E] ${isActive ? 'text-white' : 'text-slate-300 hover:text-white'
+                  const bridge = item.mega ? 'before:absolute before:inset-x-0 before:-inset-y-4' : ''
+                  const marked = isActive && pathname !== '/'
+                  const pageState = isActive ? (pathname === '/' ? 'location' : 'page') : undefined
+                  const cls = `${bridge} relative block rounded-lg px-3 py-2 text-sm font-semibold outline-none transition-colors duration-200 focus-visible:ring-2 focus-visible:ring-[#F5B82E] focus-visible:ring-offset-2 focus-visible:ring-offset-[#101F3D] 2xl:px-4 ${marked ? 'bg-white/[0.07]' : ''} ${lit ? 'text-white' : 'text-slate-200 hover:text-white'
                     }`
 
                   return (
-                    <li key={item.key} onMouseEnter={() => setHovered(item.key)}>
+                    <li
+                      key={item.key}
+                      onMouseEnter={() => {
+                        setHovered(item.key)
+                        if (!item.mega) {
+                          clearTimeout(closeTimer.current)
+                          setMegaOpen(false)
+                        }
+                      }}
+                    >
                       {item.mega ? (
                         <button
                           type="button"
                           aria-haspopup="true"
                           aria-expanded={megaOpen}
+                          aria-current={pageState}
                           onMouseEnter={openMega}
                           onMouseLeave={closeMega}
-                          onClick={() => setMegaOpen((value) => !value)}
+                          onClick={openMega}
                           className={cls}
                         >
                           {content}
@@ -466,6 +515,7 @@ const Navbar = () => {
                       ) : (
                         <a
                           href={item.href}
+                          aria-current={pageState}
                           onClick={item.key === 'home' ? handleHome : (event) => handleRoute(event, item.key, item.href)}
                           className={cls}
                         >
@@ -478,25 +528,25 @@ const Navbar = () => {
               </ul>
             </nav>
 
-            <div className="hidden lg:block">
+            <div className="hidden items-center xl:flex">
               <MagneticButton href="/book" onClick={() => handleNavigate('book')}>
                 Book a Consultation
               </MagneticButton>
             </div>
 
-            <motion.button
+            <m.button
               onClick={() => setMenuOpen(true)}
               whileTap={{ scale: 0.92 }}
               aria-label="Open menu"
               aria-expanded={menuOpen}
-              className="group flex h-11 w-11 items-center justify-center rounded-xl border border-white/15 bg-white/5 outline-none transition-colors hover:bg-white/10 focus-visible:ring-2 focus-visible:ring-[#F5B82E] lg:hidden"
+              className="group flex h-11 w-11 items-center justify-center rounded-xl border border-white/15 bg-white/5 outline-none transition-colors hover:bg-white/10 focus-visible:ring-2 focus-visible:ring-[#F5B82E] xl:hidden"
             >
               <span className="flex w-5 flex-col items-end gap-[5px]">
                 <span className="h-[2px] w-5 rounded-full bg-white" />
                 <span className="h-[2px] w-3 rounded-full bg-[#F5B82E] transition-all duration-300 group-hover:w-5" />
                 <span className="h-[2px] w-4 rounded-full bg-white transition-all duration-300 group-hover:w-5" />
               </span>
-            </motion.button>
+            </m.button>
           </div>
         </div>
 
@@ -504,7 +554,7 @@ const Navbar = () => {
           {megaOpen && <MegaMenu onNavigate={handleNavigate} onEnter={openMega} onLeave={closeMega} />}
         </AnimatePresence>
 
-        <motion.div
+        <m.div
           style={{ scaleX: progress }}
           className="absolute inset-x-0 bottom-0 h-[2px] origin-left bg-gradient-to-r from-[#1473E6] via-[#F5B82E] to-[#F5B82E]"
         />
